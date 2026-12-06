@@ -1,6 +1,19 @@
-# RIVET Development Log
+# Mono Development Log
 
-**Version:** 1.1.0 · **Platform built on:** Windows 11 (Electron 45 / Chromium 142 / Node 24)
+**Version:** 1.2.0 · **Platform built on:** Windows 11 (Electron 45 / Chromium 142 / Node 24)
+
+## 1.2.0 – Chrome Web Store installs
+
+- The Chrome Web Store is now usable inside Mono: on an extension detail page a slim bar
+  offers "Add to Mono", and the store's own "Add to Chrome" button works through a
+  `chrome.webstore` shim that only loads on chromewebstore.google.com. Installing downloads
+  the CRX from Google's update endpoint over TLS, parses the CRX2/CRX3 header, extracts the
+  embedded ZIP into `userData/webstore/<id>/<version>` (path-traversal entries are rejected)
+  and loads it like an unpacked extension. Reinstalling replaces the previous version.
+- Store installs only start from the extension's own detail page; arbitrary pages cannot
+  trigger them. Extensions remain disabled in private windows and only the Electron subset
+  of the extension APIs is available.
+- Unit tests cover CRX header parsing, entry-path safety and Web Store URL parsing.
 
 ## 1.1.0 – Chrome extension support and UI cleanup
 
@@ -15,7 +28,7 @@
 
 ## 1.0.0 – Milestone release and a new identity
 
-- New mark: a riveted camera-aperture iris with a hexagonal socket. It replaces the globe,
+- New mark: a monoed camera-aperture iris with a hexagonal socket. It replaces the globe,
   has no letterform and no square container, and still reads as a lens at 16 px (checked as
   luminance maps at 16 and 32 px). The app icon is generated from the same geometry.
 - The mark is used in the tab strip, settings, new tab page, sidebar and empty states.
@@ -28,8 +41,8 @@
 - Added a self-hostable sync server (`server/`) built only on Node's standard library
   (`node:http` + `node:sqlite`): account creation with hashed bearer keys and storage of
   encrypted snapshots. The server never sees plaintext bookmarks or settings.
-- RIVET's sync service now supports two transports: the shared cloud folder (existing) and
-  the RIVET server. Settings -> Account & Sync can create an account, show its one-time
+- Mono's sync service now supports two transports: the shared cloud folder (existing) and
+  the Mono server. Settings -> Account & Sync can create an account, show its one-time
   account key, or connect another device with that key and the same passphrase.
 - Server tests cover health, authentication, snapshot storage, account isolation, payload
   limits and malformed bodies. A third Electron e2e test starts the real server and syncs a
@@ -68,12 +81,12 @@
 - Known limits: folder-based instead of OAuth, no history/downloads/passwords, settings
   conflicts are last-writer-wins, and both devices must use the same folder and passphrase.
 
-## 0.8.0 – Riveted globe identity and modern new tab
+## 0.8.0 – Monoed globe identity and modern new tab
 
 - Third identity iteration after feedback that the hex bolt did not communicate "browser".
-  The mark is now a globe assembled from riveted plates: an orange sphere with engraved
-  meridian/latitude seams and cream rivet studs. A globe is the clearest browser-category
-  signal while the rivets keep it RIVET - and it is not Chrome's segmented circle, not a
+  The mark is now a globe assembled from monoed plates: an orange sphere with engraved
+  meridian/latitude seams and cream mono studs. A globe is the clearest browser-category
+  signal while the monos keep it Mono - and it is not Chrome's segmented circle, not a
   letter and not a square.
 - New tab rebuilt as a modern start page: large clock, date line, search pill showing the
   search engine, 56 px shortcut plates, horizontal recent-site cards and a top-right
@@ -92,7 +105,7 @@ they complain about:
   sleeping tabs), memory savings, customization, built-in tools.
 - Most complained about: RAM/bloat, tab overload, lost tabs and sessions, privacy.
 
-Implemented from that list, within RIVET's architecture:
+Implemented from that list, within Mono's architecture:
 
 - **Tracking protection.** A bundled, curated list of advertising, analytics, data-broker
   and social-pixel domains (`electron/main/blocklist.ts`), cancelled per request on every
@@ -123,10 +136,10 @@ beyond dark/light, per-site privacy controls and a download bubble.
   overlapping tab plates (read as a generic "copy" icon) and a round seal (too close to
   Chrome's circular identity).
 - Regenerated the application icon (hex head with gradient, inner bevel and dark groove);
-  the same geometry is used by `RivetMark` in the tab strip, settings, new tab page,
+  the same geometry is used by `MonoMark` in the tab strip, settings, new tab page,
   sidebar and empty states.
 - Source of truth: `build/icon.svg`, `build/mark.svg`, `scripts/generate-icon.mjs`,
-  `src/components/RivetMark.tsx`.
+  `src/components/MonoMark.tsx`.
 
 ## 0.5.0 – Single-bar chrome
 
@@ -145,9 +158,9 @@ beyond dark/light, per-site privacy controls and a download bubble.
   rounded cards.
 - New tab page rebuilt as an asymmetric start page: compact clock widget in the header,
   search as the hero, shortcut plates, recently-visited rail and notes card in the footer.
-- Settings rebuilt: grouped navigation (General / Privacy / RIVET), page descriptions and
+- Settings rebuilt: grouped navigation (General / Privacy / Mono), page descriptions and
   theme cards that preview the actual interface.
-- Address bar and suggestions restyled with kind labels (History, Bookmark, Search, RIVET);
+- Address bar and suggestions restyled with kind labels (History, Bookmark, Search, Mono);
   search-engine name shown in the footer.
 - Tab strip refined: brand mark, accent underline on the active tab, group color bars,
   slimmer tabs and full-height window controls.
@@ -169,21 +182,21 @@ beyond dark/light, per-site privacy controls and a download bubble.
   no longer leaves the window off-screen.
 - `Ctrl+S` now really saves the page (it was advertised in the menu but had no handler).
 - Bookmark list no longer draws double borders between top-level items.
-- Favicon fallback palette leads with the RIVET accent; permissions nav uses a proper icon.
+- Favicon fallback palette leads with the Mono accent; permissions nav uses a proper icon.
 - UI audited from real screenshots of the running app (dark and light themes, sidebar,
   settings, history, bookmarks, downloads).
 
 ## 0.2.0 – Identity and unified layout
 
-- New RIVET mark: a slotted rivet head inside an open orbit (no letterform). Shared geometry
-  between `src/components/RivetMark.tsx` and `scripts/generate-icon.mjs`; app icon regenerated
+- New Mono mark: a slotted mono head inside an open orbit (no letterform). Shared geometry
+  between `src/components/MonoMark.tsx` and `scripts/generate-icon.mjs`; app icon regenerated
   in the Brave-inspired orange palette.
 - The separate 36 px title bar was removed. Tabs, brand mark, private badge and window controls
   now share one draggable 40 px tab strip, reclaiming vertical space for page content.
 - Toolbar regrouped: navigation cluster, centered address bar (max 920 px), action cluster with
   separators and an active-download indicator.
 - Warm orange accent palette (dark and light themes).
-- Windows installer rebuilt as `RIVET Setup 0.2.0.exe`; the packaged app and installer also
+- Windows installer rebuilt as `Mono Setup 0.2.0.exe`; the packaged app and installer also
   live in the `EXE app/` folder at the repository root.
 
 This file tracks progress, decisions, limitations and next steps. The architecture and
@@ -199,7 +212,7 @@ security details live in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) and
 | 1. Foundation | ✅ | Electron + React + TS + Vite + Tailwind, secure preload/IPC, SQLite, first window |
 | 2. Browser interface | ✅ | Title bar, tab strip, toolbar, address bar, real Chromium navigation |
 | 3. Essential features | ✅ | Bookmarks, history, downloads, session persistence, search engines, context menus |
-| 4. RIVET experience | ✅ | New tab page, themes, sidebar, settings, private browsing, shortcuts |
+| 4. Mono experience | ✅ | New tab page, themes, sidebar, settings, private browsing, shortcuts |
 | 5. Advanced features | 🟡 Partial | Split view ✅, reading list ✅, PiP not surfaced, reader mode not built, web-app windows not built |
 | 6. Testing & refinement | 🟡 Partial | 22 unit tests + Electron e2e pass; manual matrix of downloads/private/restart still thin |
 | 7. Distribution | 🟡 Windows done | NSIS installer + icon built; macOS/Linux configured but untested; unsigned |
@@ -248,7 +261,7 @@ security details live in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) and
 - Strict CSP injected into the production UI build.
 - 22 unit tests (URL parsing, internal routing, bookmark HTML round-trip, SQLite history).
 - Playwright Electron e2e: launches the app, browses a real local HTTP page, verifies the
-  rendered DOM through the tab's web contents, opens a second tab, routes to `rivet://history`,
+  rendered DOM through the tab's web contents, opens a second tab, routes to `mono://history`,
   and exercises a main-process keyboard shortcut.
 - Windows installer and application icon generated from source SVG.
 
@@ -258,7 +271,7 @@ security details live in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) and
 
 1. **Electron + WebContentsView**, not iframes or a browser-themed site. Views are the only
    way to get real independent Chromium tabs in Electron.
-2. **Internal pages are React**, not `rivet://` protocol handlers, because they are browser
+2. **Internal pages are React**, not `mono://` protocol handlers, because they are browser
    UI (settings, history) that must never be web-accessible.
 3. **Main process owns all state**; the UI is a projection with validated commands.
 4. **`node:sqlite`** instead of better-sqlite3: this machine has no C++ toolchain, and
@@ -266,7 +279,7 @@ security details live in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) and
 5. **Native menus** for anything that would overlap a web view; the address bar uses an
    overlay mode that temporarily detaches views.
 6. **Lazy tabs on restore** to keep startup fast.
-7. **One shared `persist:rivet` session** for normal browsing, ephemeral partitions per
+7. **One shared `persist:mono` session** for normal browsing, ephemeral partitions per
    private window, and the default session for the chrome UI.
 
 ---
@@ -278,8 +291,8 @@ security details live in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) and
 - `npm test` – 22/22 unit tests pass.
 - `npm run test:e2e` – 1/1 Electron test passes (real navigation, tabs, internal routing,
   shortcut, packaged-production renderer).
-- `npx electron-builder --dir` – packaged app launches (`RIVET.exe`).
-- `npx electron-builder --win` – installer built at `EXE app/RIVET Setup 1.1.0.exe`.
+- `npx electron-builder --dir` – packaged app launches (`Mono.exe`).
+- `npx electron-builder --win` – installer built at `EXE app/Mono Setup 1.1.0.exe`.
 - Not run: macOS/Linux builds, download/private-window e2e, long-session memory profiling.
 
 ---
@@ -289,12 +302,12 @@ security details live in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) and
 These are real gaps, not placeholders that secretly work:
 
 ### Platform / Chrome-services
-- **No extension support** (Electron only supports a limited unpacked-extension subset; RIVET
+- **No extension support** (Electron only supports a limited unpacked-extension subset; Mono
   exposes none).
 - **No password manager/autofill**, Chrome sync, Safe Browsing, tracking protection,
   translate, casting or profile switching.
 - **No DRM/Widevine**, so protected streaming content will not play.
-- **PDFs**: RIVET has no custom PDF viewer; Electron may download PDFs instead of rendering
+- **PDFs**: Mono has no custom PDF viewer; Electron may download PDFs instead of rendering
   them inline (not yet verified across cases).
 - **OAuth popups**: `window.open` becomes a tab, so flows that depend on `window.opener`
   and `postMessage` may fail.
@@ -304,7 +317,7 @@ These are real gaps, not placeholders that secretly work:
 - Address-bar suggestions temporarily hide the page (views detach while typing).
 - Split view is fixed 50/50, two panes only, no draggable divider.
 - Tab groups cannot be renamed; no tab tear-off, tab search or hibernation.
-- Find in page works on web tabs only, not internal `rivet://` pages.
+- Find in page works on web tabs only, not internal `mono://` pages.
 - Bookmark bar shows top-level items only; folders open native menus.
 - No bookmark drag-reordering; no history import/export.
 - History is aggregated per URL (visit count), not per visit.
@@ -313,7 +326,7 @@ These are real gaps, not placeholders that secretly work:
 - Language is English (US) only; other locales are formatted by Intl but not translated.
 - Reader mode and dedicated web-app windows are not implemented (reading list and multiple
   windows are).
-- Picture-in-picture is whatever the site itself offers; RIVET adds no controls.
+- Picture-in-picture is whatever the site itself offers; Mono adds no controls.
 - No weather widget (optional in the brief).
 
 ### Data / privacy
@@ -350,8 +363,8 @@ These are real gaps, not placeholders that secretly work:
    profiling, bundle budget in CI.
 5. **Distribution**: macOS notarization and Linux CI builds, crash reporting, telemetry that
    is opt-in and documented.
-6. **Extensions**: evaluate Electron's limited extension support or a service-based
-   architecture; do not advertise Chrome Web Store compatibility until tested.
+6. **Extensions**: cover more of the extension API surface (permission prompts, options
+   pages, update checks for Web Store installs) or evaluate a service-based architecture.
 
 ---
 
